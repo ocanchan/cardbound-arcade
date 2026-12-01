@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "cardbound_arcade:token_machine",
+    "cardbound_arcade:card_vendor",
+    "cardbound_arcade:booster_vendor",
+    "cardbound_arcade:card_seller",
+    "cardbound_arcade:item_vendor"
+  ]
+}

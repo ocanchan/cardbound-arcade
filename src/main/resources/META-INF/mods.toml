@@ -1,0 +1,40 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="cardbound_arcade"
+version="${version}"
+displayName="Cardbound Arcade"
+authors="You"
+description='''A token machine, card and booster vending machines, and a card selling station, built on Cardbound.'''
+
+[[dependencies.cardbound_arcade]]
+    modId="forge"
+    mandatory=true
+    versionRange="[47,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.cardbound_arcade]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="[1.20.1,1.21)"
+    ordering="NONE"
+    side="BOTH"
+
+# Cards, packs and location cards come from Cardbound
+[[dependencies.cardbound_arcade]]
+    modId="cardbound"
+    mandatory=true
+    versionRange="[2.0,)"
+    ordering="NONE"
+    side="BOTH"
+
+# Optional: pay for tokens with Create: Numismatics coins / bank (reflection, works without it)
+[[dependencies.cardbound_arcade]]
+    modId="numismatics"
+    mandatory=false
+    versionRange="[0,)"
+    ordering="AFTER"
+    side="BOTH"

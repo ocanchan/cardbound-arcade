@@ -1,0 +1,8 @@
+OPTIONAL now: CardboundPool reads the pack's cards by reflection, so Cardbound does not need this patch any more.
+
+Cardbound (BoosterPackItem.java): add this one public method next to set():
+
+    /** The unit cards this pack can hold, as the pack itself reads them when opened. Used by vending machines. */
+    public List<Entry> entries() { return pool.get(); }
+
+Location cards need nothing: the vendor scans the registry for LocationCardItem exactly like BoosterPackItem.rollLocation does.

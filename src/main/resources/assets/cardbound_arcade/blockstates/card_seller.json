@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "cardbound_arcade:block/card_seller"
+    },
+    "facing=east": {
+      "model": "cardbound_arcade:block/card_seller",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "cardbound_arcade:block/card_seller",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "cardbound_arcade:block/card_seller",
+      "y": 270
+    }
+  }
+}

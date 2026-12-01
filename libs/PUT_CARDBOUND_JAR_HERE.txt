@@ -1,0 +1,4 @@
+Put the Cardbound jar (cardbound-1.20.1-2.0.x.jar, built from the cardbound project) in this folder.
+Cardbound Arcade needs it to compile (compileOnly) and at runtime (mandatory dependency in mods.toml, version 2.0 or newer).
+No patch to Cardbound is needed: the pack pools are read by reflection (CardboundPool).
+Cardbound 2.0 itself needs player-animation-lib-forge (Player Animator) at runtime; put it in run/mods/ for runClient.

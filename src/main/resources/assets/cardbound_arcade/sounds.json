@@ -1,0 +1,8 @@
+{
+  "cash_register": {
+    "subtitle": "subtitles.cardbound_arcade.cash_register",
+    "sounds": [
+      { "name": "cardbound_arcade:cash_register", "stream": false }
+    ]
+  }
+}

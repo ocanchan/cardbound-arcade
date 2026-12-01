@@ -1,0 +1,57 @@
+VENDING MACHINES v2 (Cardbound): real stock on the shelves, buy = random item drops, slot refills from the pool
+
+FILES
+  src/.../VendorShelf.java          stock logic (server) + NBT sync, 3 x 3 = 9 slots
+  src/.../VendorShelfRenderer.java  draws the real items + the purchase animation (client)
+  src/.../CardboundPool.java        the pools, built on Cardbound's booster packs
+  PATCH_BoosterPackItem.txt         one public accessor to add in Cardbound
+  assets/cardbound_arcade/models/block/{card,booster}_vendor_{lower,upper}.json   new look, EMPTY shelves (items drawn by code)
+  assets/cardbound_arcade/models/item/{card,booster}_vendor.json
+  assets/cardbound_arcade/textures/block/vm (card) and vmb (booster)
+  (same file names as v12, so the models are drop-in; blockstates stay)
+
+DEPENDENCY: cardbound_arcade now needs Cardbound (compileOnly/deobf + mandatory in mods.toml). Buddycards is no longer used:
+  drop CardPicker, the Buddycards collection tracking and BuddycardItem calls; CardboundPool replaces them.
+
+POOLS (CardboundPool)
+  card machine : randomCard(rnd, lockedSet, excludedSets, weights[common,uncommon,rare,epic], foilChance, gradeChance)
+                 cards come from every BoosterPackItem's pool (Cardbound's Overworld/Nether/End and any add-on set),
+                 rarity by your weights, foil = CardMeta.setFoil(Packs.rollFoil), grade = CardMeta.setGrade(1..4)
+  booster machine: randomPack(rnd, lockedSet, excludedPackIds)  -> the pack item itself (the buyer opens it)
+  set lock: lockedSet = CardProviders.setKey(cardInHand) for cards, BoosterPackItem.set() for packs. "" = unlocked.
+  epic announcement: stack.getRarity() == Rarity.EPIC.
+
+WIRING (names in <> are yours; I only had the jar, not the source)
+  CardVendorBlockEntity (both machines, assumed to live in the lower block):
+    public final VendorShelf shelf = new VendorShelf();
+    private ItemStack fromPool() {           // card machine; the booster machine calls CardboundPool.randomPack(...)
+        return CardboundPool.randomCard(level.random, <lockedSet or "">, <excludedSets>, <rarity weights>, <foil chance>, <grade chance>);
+    }
+    onLoad()  server: if (!level.isClientSide && shelf.isEmpty()) { shelf.fill(this::fromPool); sync(); }
+    saveAdditional(tag): shelf.save(tag);      load(tag): shelf.load(tag);
+    getUpdateTag(): saveWithoutMetadata()  +  getUpdatePacket(): ClientboundBlockEntityDataPacket.create(this)
+    where the machine picks what to give:
+        ItemStack out = shelf.take(level.random, level.getGameTime(), this::fromPool);
+        if (out.isEmpty()) out = fromPool();          // nothing stocked
+        sync();                                       // setChanged(); level.sendBlockUpdated(pos, state, state, 3)
+        start your slide-out VendorShelf.fallTicks(shelf.fallSlot()) ticks later (card appears once the drop is out of sight)
+    set lock changed / removed:  shelf.restock(this::fromPool); sync();
+
+  CardVendorRenderer.render(...) add at the end:
+        float scale = <is booster machine> ? VendorShelfRenderer.PACK_SCALE : VendorShelfRenderer.CARD_SCALE;
+        VendorShelfRenderer.draw(be.shelf, be.getBlockState().getValue(CardVendorBlock.FACING), be.getLevel(),
+                                 partialTick, scale, poseStack, bufferSource, packedLight, packedOverlay);
+    Items reach y = 26 px (above the lower block): override getRenderBoundingBox() in the BE with
+        new AABB(worldPosition, worldPosition.offset(1, 2, 1))
+
+SPRITE SIZES (checked against Cardbound's art)
+  card: 32x32 sprite, card 16x24 inside  -> CARD_SCALE 0.58 = 2.3 x 3.5 px on the shelf
+  pack: 16x16 sprite, pack 8x14 inside   -> PACK_SCALE 0.52 = 2.1 x 3.6 px
+
+NEW MODEL vs YOUR RENDERER CONSTANTS
+  Card slit and tray moved. If the slide-out card uses constants, retune to (model px, front = north):
+  slit centre x 9.3, y 8.45, z 0.4 | tray top y 3.0, tray front z -1.4.
+  Price screen face: x 1.6..5, y 21.6..24.8, z 0.5 ("x1" cards / "x2" packs by default), draw the number with DisplayText.
+
+TUNING: CARD_SCALE / PACK_SCALE, GRAVITY / TIP_TICKS / APPEAR_* and the slot grid (VendorShelf.SLOT_X / SLOT_Y).
+Not compiled here (no Minecraft toolchain in my sandbox).
